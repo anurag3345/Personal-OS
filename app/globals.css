@@ -1,0 +1,244 @@
+@import 'tailwindcss' source('../');
+@import 'tw-animate-css';
+@import '@fontsource-variable/outfit/wght.css';
+@import '@fontsource/poppins/devanagari-400.css';
+@import '@fontsource/poppins/devanagari-500.css';
+@import './themes.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* One look for every screen: white paper, charcoal ink, one orange, and soft panels of peach, butter, sky and mint.
+   Dark is the same room in the evening: warm browns, with the same four hues turned down.
+   --primary fills shapes, --accent-ink is the same accent when it has to be readable as text. */
+/* The theme picker shows small samples of every theme, so the built-in one also answers to its name. */
+:root,
+[data-theme][data-accent='lemon'] {
+  color-scheme: light;
+  --background: #ffffff;
+  --card: #f7f5f2;
+  --inset: #ffffff;
+  --popover: #ffffff;
+  --foreground: #232323;
+  --muted: #ebe8e4;
+  --muted-foreground: #67615b;
+  --border: #e8e4df;
+  --input: #d6d0c9;
+  --destructive: #b3372f;
+  --warning: #8a5300;
+  --good: #1f7a4d;
+  --bad: #b3372f;
+  --income: #3b78c4;
+  --expense: #d9682f;
+  --brand: #ee8d5b;
+  --hue-blue: #3b78c4;
+  --hue-yellow: #a87c00;
+  --hue-purple: #8460c9;
+  --hue-green: #2b8a63;
+  --hue-orange: #d9682f;
+  --spot: #d9682f;
+  --hue-grey: #857f79;
+  --primary: #232323;
+  --primary-foreground: #ffffff;
+  --accent-ink: #232323;
+  /* Panels, and what lies on them. */
+  --peach: #f6c4ab;
+  --butter: #fbeda9;
+  --sky: #e0edfc;
+  --mint: #e1f3ea;
+  --ink: #232323;
+  --panel-fill: #ffffff;
+  --panel-line: rgb(60 40 25 / 0.13);
+  --panel-soft: #57483e;
+  --paper: #ffffff;
+  --paper-ink: #232323;
+  --paper-soft: #67615b;
+  --paper-fill: #ebe8e4;
+  --logo-main: #ee8d5b;
+  --logo-light: #fbeda9;
+  --logo-cool: #a9cdf5;
+  --logo-ink: #232323;
+  --body-font: 'Outfit Variable', 'Poppins';
+  --head-font: 'Outfit Variable', 'Poppins';
+  --num-font: 'Outfit Variable', 'Poppins';
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 24px;
+  --r-xl: 28px;
+  --r-control: 999px;
+}
+:root[data-theme='dark'],
+[data-theme='dark'][data-accent='lemon'] {
+  color-scheme: dark;
+  --background: #1a1714;
+  --card: #25201c;
+  --inset: #1a1714;
+  --popover: #2a2521;
+  --foreground: #f7efe7;
+  --muted: #352f2a;
+  --muted-foreground: #b9ada2;
+  --border: #37302b;
+  --input: #534a43;
+  --destructive: #ff9d8c;
+  --warning: #f2c869;
+  --good: #7fcfa4;
+  --bad: #ff9d8c;
+  --income: #8db8ee;
+  --expense: #f29a69;
+  --brand: #f29a69;
+  --hue-blue: #8db8ee;
+  --hue-yellow: #ecca62;
+  --hue-purple: #bda3f2;
+  --hue-green: #7fcfa4;
+  --hue-orange: #f29a69;
+  --spot: #f29a69;
+  --hue-grey: #a89d93;
+  --primary: #f7efe7;
+  --primary-foreground: #232323;
+  --accent-ink: #f7efe7;
+  --peach: #4b3125;
+  --butter: #433a1f;
+  --sky: #25323f;
+  --mint: #23382f;
+  --ink: #3a302a;
+  --panel-fill: rgb(255 240 225 / 0.11);
+  --panel-line: rgb(255 240 225 / 0.13);
+  --panel-soft: #d2c4b8;
+  --paper: #25201c;
+  --paper-ink: #f7efe7;
+  --paper-soft: #b9ada2;
+  --paper-fill: #40382f;
+}
+@theme inline {
+  --font-sans: var(--body-font), ui-sans-serif, system-ui, 'Noto Sans Devanagari', sans-serif;
+  --font-head: var(--head-font), ui-sans-serif, sans-serif;
+  --font-num: var(--num-font), ui-sans-serif, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-brand: var(--brand);
+  --color-ring: var(--accent-ink);
+  --color-accent-ink: var(--accent-ink);
+  --color-inset: var(--inset);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-hue-blue: var(--hue-blue);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-control: var(--r-control);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--body-font), ui-sans-serif, system-ui, 'Noto Sans Devanagari', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--head-font), ui-sans-serif, sans-serif; text-wrap: balance; }
+  h1 { font-size: 1.875rem; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+  h2 { font-size: 1.1875rem; line-height: 1.3; font-weight: 500; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+}
+
+@utility scroll-row {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Coloured panels. Everything inside one takes its colours from here. */
+@utility tone-peach {
+  --card: var(--peach);
+  --muted: var(--panel-fill);
+  --inset: var(--panel-fill);
+  --border: var(--panel-line);
+  --muted-foreground: var(--panel-soft);
+  background: var(--peach);
+}
+@utility tone-butter {
+  --card: var(--butter);
+  --muted: var(--panel-fill);
+  --inset: var(--panel-fill);
+  --border: var(--panel-line);
+  --muted-foreground: var(--panel-soft);
+  background: var(--butter);
+}
+@utility tone-sky {
+  --card: var(--sky);
+  --muted: var(--panel-fill);
+  --inset: var(--panel-fill);
+  --border: var(--panel-line);
+  --muted-foreground: var(--panel-soft);
+  background: var(--sky);
+}
+@utility tone-mint {
+  --card: var(--mint);
+  --muted: var(--panel-fill);
+  --inset: var(--panel-fill);
+  --border: var(--panel-line);
+  --muted-foreground: var(--panel-soft);
+  background: var(--mint);
+}
+@utility tone-ink {
+  --card: var(--ink);
+  --foreground: #ffffff;
+  --muted-foreground: #d5cec7;
+  --primary: #ffffff;
+  --primary-foreground: #232323;
+  background: var(--ink);
+  color: var(--foreground);
+}
+/* A sheet lying on a coloured panel. */
+@utility tone-paper {
+  --card: var(--paper);
+  --foreground: var(--paper-ink);
+  --muted: var(--paper-fill);
+  --muted-foreground: var(--paper-soft);
+  background: var(--paper);
+  color: var(--foreground);
+}
+
+/* A note as it reads. */
+@utility prose-note {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  & > * + * { margin-top: 0.85em; }
+  & > :first-child { margin-top: 0; }
+  & h1, & h2, & h3 { font-weight: 600; margin-top: 1.4em; }
+  & h1 { font-size: 1.35rem; }
+  & h2 { font-size: 1.15rem; }
+  & a { text-decoration: underline; text-underline-offset: 3px; }
+  & ul { list-style: disc; padding-left: 1.4em; }
+  & ol { list-style: decimal; padding-left: 1.4em; }
+  & li:has(> input) { list-style: none; margin-left: -1.4em; }
+  & code { font-family: var(--num-font); font-size: 0.88em; background: var(--muted); border-radius: 4px; padding: 0.1em 0.35em; }
+  & pre { background: var(--inset); border: 1px solid var(--border); border-radius: var(--r-md); padding: 0.9em 1em; overflow-x: auto; }
+  & pre code { background: none; padding: 0; }
+  & blockquote { border-left: 3px solid var(--input); padding-left: 1em; color: var(--muted-foreground); }
+  & table { display: block; overflow-x: auto; border-collapse: collapse; }
+  & th, & td { border: 1px solid var(--border); padding: 0.35em 0.7em; text-align: left; }
+  & hr { border-color: var(--border); }
+}
