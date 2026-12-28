@@ -1,34 +1,33 @@
 # Putting Personal OS online
 
-You need a [Neon](https://neon.com) database and one place to run a Next.js project. These steps use
-[Vercel](https://vercel.com), whose free plan is for personal, non-commercial use.
+These steps use [Vercel](https://vercel.com) for the app and [Neon](https://neon.com) for the database. Both have a
+free plan. Vercel's is for personal, non-commercial use.
 
-This has been tested against a normal Postgres database, but not yet on Neon and Vercel themselves.
+## 1. App and database
 
-## 1. Database
+1. In Vercel, choose **Add New > Project** and import this GitHub repository. Before you deploy, add one
+   environment variable: `BETTER_AUTH_SECRET`, with the output of `openssl rand -hex 32`. Mark it as sensitive.
+2. Deploy. This first build fails, because there is no database yet.
+3. In the project, open **Storage**, create a **Neon** database in **Singapore**, on the free plan, and connect it to the
+   project for Production. Neon Auth is not needed. Vercel adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED` by itself.
+4. Open **Deployments** and redeploy the last one. Each production build first creates or updates the tables.
+5. Open the app's address **right away** and create your account. The first person to do so gets the only account:
+   after that, sign-up closes.
 
-1. Create a Neon project. Its own Auth and Data API are not needed.
-2. Copy `.env.example` to `.env`. Fill in `DATABASE_URL` from **Connect** in the Neon console.
-3. Run `npm run db:migrate`, then `npm run owner:create` to make your account.
+`vercel.json` runs the app in Singapore, next to the database. If you choose another region, change both.
 
-While `.env` has a `DATABASE_URL`, the app on your computer uses that database too, and needs
-`BETTER_AUTH_SECRET`. To go back to the `.data` folder, remove both.
-
-## 2. App
-
-1. Put this project in a **private** GitHub repository and import it in Vercel.
-2. Add these environment variables:
-   - `DATABASE_URL`: the pooled connection from Neon
-   - `BETTER_AUTH_SECRET`: the output of `openssl rand -hex 32`
-   - `APP_URL`: the address Vercel gives you, with no slash at the end
-3. Deploy, open the address and sign in.
-
-Nobody can sign up online unless you also set `ALLOW_SIGN_UP` to `true`. Then anyone with the address can make
-an account. Each account only sees its own records.
-
-After an update that adds a file to `database/migrations`, run `npm run db:migrate` before you deploy.
+To let other people make accounts, set `ALLOW_SIGN_UP` to `true` and redeploy. Each account only sees its own records.
+Set it to `false` to close sign-up completely. Set `APP_URL` if you use your own domain.
 
 **Moving your data from this computer:** export it in Settings > Data here, then import that file online.
+
+## 2. Somewhere else
+
+Any place that runs Next.js and any Postgres will do. Set `DATABASE_URL`, `BETTER_AUTH_SECRET` and `APP_URL`, and run
+`npm run db:migrate` before each new version.
+
+While `.env` on your computer has a `DATABASE_URL`, the app there uses that database too, and needs
+`BETTER_AUTH_SECRET`. To go back to the `.data` folder, remove both.
 
 ## 3. Backups
 

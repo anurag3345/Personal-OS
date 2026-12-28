@@ -2,17 +2,22 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
+import { APIError } from 'better-auth/api';
 import { Kysely, WithSchemaPlugin } from 'kysely';
 import { database, dataDir, isLocal } from './db';
 
-export const appUrl = process.env.APP_URL ?? 'http://localhost:5200';
+// Vercel tells the app its own address. Set APP_URL when the app is somewhere else.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const appUrl = process.env.APP_URL || (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:5200');
 
-/** Anyone at this computer can make an account. Online, sign-up stays closed until ALLOW_SIGN_UP is "true". */
-export const signUpOpen = process.env.ALLOW_SIGN_UP ? process.env.ALLOW_SIGN_UP === 'true' : isLocal;
+/** Who can make an account. On this computer anyone can. Online only the first person can, and then it closes. ALLOW_SIGN_UP "true" or "false" overrules both. */
+const signUp = process.env.ALLOW_SIGN_UP ? (process.env.ALLOW_SIGN_UP === 'true' ? 'anyone' : 'nobody') : isLocal ? 'anyone' : 'first';
 
-/** The local database takes new accounts only through a localhost address. */
-export const canSignUp = (request: Request) =>
-  signUpOpen && (!isLocal || /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.headers.get('host') ?? new URL(request.url).host));
+export async function canSignUp(request: Request): Promise<boolean> {
+  // The local database takes new accounts only through a localhost address.
+  if (isLocal && !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.headers.get('host') ?? new URL(request.url).host)) return false;
+  return signUp === 'anyone' || (signUp === 'first' && !(await hasAccounts()));
+}
 
 async function options() {
   const { dialect } = await database();
@@ -20,7 +25,16 @@ async function options() {
     baseURL: appUrl,
     secret: process.env.BETTER_AUTH_SECRET ?? (await localSecret()),
     database: { db: new Kysely<any>({ dialect, plugins: [new WithSchemaPlugin('login')] }), type: 'postgres' },
-    emailAndPassword: { enabled: true, disableSignUp: !signUpOpen, minPasswordLength: 12, maxPasswordLength: 128 },
+    emailAndPassword: { enabled: true, disableSignUp: signUp === 'nobody', minPasswordLength: 12, maxPasswordLength: 128 },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async () => {
+            if (signUp === 'first' && (await hasAccounts())) throw new APIError('FORBIDDEN', { message: 'New accounts are closed here' });
+          },
+        },
+      },
+    },
     session: { expiresIn: 60 * 60 * 24 * 60, updateAge: 60 * 60 * 24 },
     // Slows down password guessing. On this computer nobody else can reach the login.
     rateLimit: { enabled: !isLocal, storage: 'database' },

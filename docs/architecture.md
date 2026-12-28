@@ -68,8 +68,8 @@ strings so JavaScript never rounds them.
   your user id. That role cannot reach the `login` schema, where accounts and sessions are.
 - The session cookie cannot be read by scripts. Requests that change something must come from the
   app's own address.
-- On this computer anyone can make an account, through `localhost` only. Online, sign-up is closed unless
-  `ALLOW_SIGN_UP` is `true`. Each account has its own rows on the server and its own database in the browser.
+- On this computer anyone can make an account, through `localhost` only. Online, only the first person can,
+  unless `ALLOW_SIGN_UP` is `true`. Each account has its own rows on the server and its own database in the browser.
 - Signing in to another account loads the app again, so nothing the last one had open stays in memory.
 - `proxy.ts` limits each page to its own scripts and its own server.
 - Data on a device is not encrypted by the app. It relies on the device's lock and disk encryption.

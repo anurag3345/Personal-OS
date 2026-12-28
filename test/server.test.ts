@@ -13,7 +13,7 @@ let server: { auth: typeof import('@server/auth'); api: typeof import('@server/a
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), 'pos-'));
   process.env.DATA_DIR = dir;
-  if (remote) Object.assign(process.env, { DATABASE_URL: remote, ALLOW_SIGN_UP: 'true', BETTER_AUTH_SECRET: 'only-for-tests-only-for-tests-only-for-tests' });
+  if (remote) Object.assign(process.env, { DATABASE_URL: remote, BETTER_AUTH_SECRET: 'only-for-tests-only-for-tests-only-for-tests' });
   server = { auth: await import('@server/auth'), api: await import('@server/api') };
 }, 60_000);
 afterAll(() => rm(dir, { recursive: true, force: true }));
@@ -33,7 +33,8 @@ it('makes accounts, and lets only the right password in', async () => {
   expect((await signUp(owner)).status).toBe(200);
   expect(await server.auth.hasAccounts()).toBe(true);
   expect((await signUp({ ...owner, password: 'another long password' })).ok).toBe(false);
-  expect((await signUp({ ...owner, email: 'second@example.com' })).status).toBe(200);
+  // Online, only the first person can make an account.
+  expect((await signUp({ ...owner, email: 'second@example.com' })).status).toBe(remote ? 403 : 200);
   expect((await signIn('not the password')).status).toBe(401);
 }, 60_000);
 
@@ -42,9 +43,9 @@ it.runIf(remote)('slows down someone who keeps guessing the password', async () 
   expect([await guess(), await guess(), await guess(), await guess()]).toEqual([401, 401, 401, 429]);
 }, 60_000);
 
-it.skipIf(remote)('offers sign-up only at a localhost address while the database is on this computer', () => {
-  expect(server.auth.canSignUp(request('/'))).toBe(true);
-  expect(server.auth.canSignUp(request('/', { headers: { host: 'example.com' } }))).toBe(false);
+it.skipIf(remote)('offers sign-up only at a localhost address while the database is on this computer', async () => {
+  expect(await server.auth.canSignUp(request('/'))).toBe(true);
+  expect(await server.auth.canSignUp(request('/', { headers: { host: 'example.com' } }))).toBe(false);
 });
 
 it('runs requests as the signed-in owner, under row level security', async () => {
